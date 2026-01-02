@@ -1,0 +1,5 @@
+
+aws_region          = "ap-southeast-1"
+project_name        = "lambda-mono"
+enable_http_api     = true
+enable_function_url = false

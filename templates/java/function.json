@@ -1,0 +1,12 @@
+{
+  "runtime": "java17",
+  "handler": "example.Handler::handleRequest",
+  "architecture": "arm64",
+  "timeout": 15,
+  "memory_size": 512,
+  "env_vars": {
+    "STAGE": "dev",
+    "LOG_LEVEL": "info"
+  },
+  "routes": ["ANY /java", "ANY /java/{proxy+}"]
+}
