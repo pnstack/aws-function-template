@@ -16,6 +16,10 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x64]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -44,18 +48,28 @@ jobs:
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Add Rust target
+        run: |
+          if [ "${{ matrix.arch }}" = "arm64" ]; then
+            rustup target add aarch64-unknown-linux-gnu
+          else
+            rustup target add x86_64-unknown-linux-gnu
+          fi
+
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: "1.5.7"
 
       - name: Package functions
+        env:
+          PACKAGE_ARCH: ${{ matrix.arch }}
         run: bash scripts/package.sh
 
       - name: Upload packaged artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: lambda-packages
+          name: lambda-packages-${{ matrix.arch }}
           path: dist/*.zip
           if-no-files-found: error
 
